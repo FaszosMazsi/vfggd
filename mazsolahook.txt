@@ -1,0 +1,1095 @@
+local library = loadstring(
+    game:HttpGet('https://raw.githubusercontent.com/Consistt/Ui/main/UnLeaked')
+)()
+
+library.rank = 'Béta'
+local Wm = library:Watermark(
+    'VAC-TÖRŐ | v'
+        .. library.version
+        .. ' | '
+        .. library:GetUsername()
+        .. ' | rank: '
+        .. library.rank
+)
+local FpsWm = Wm:AddWatermark('fps: ' .. library.fps)
+coroutine.wrap(function()
+    while wait(0.75) do
+        FpsWm:Text('fps: ' .. library.fps)
+    end
+end)()
+
+local Notif = library:InitNotifications()
+
+for i = 20, 0, -1 do
+    task.wait(0.05)
+    Notif:Notify('VAC-TÖRŐ betöltés', 3, 'information')
+end
+
+library.title = 'VAC-TÖRŐ'
+library:Introduction()
+wait(1)
+local Init = library:Init()
+
+local Tab1 = Init:NewTab('Main')
+local Tab2 = Init:NewTab('Teleportálás')
+local Tab3 = Init:NewTab('Troll')
+local Tab4 = Init:NewTab('Karakter Váltás')
+local Tab5 = Init:NewTab('Dex')
+
+local Section1 = Tab1:NewSection('Főbaszás1')
+local Label1 = Tab1:NewLabel('Baszás', 'left')
+
+-- Végtelen ugrás gomb toggle
+local InfiniteJumpEnabled = false
+local jumpConnection = nil
+local UnloadButton = Tab1:NewButton('Végtelen ugrás', function()
+    local Player = game:GetService('Players').LocalPlayer
+    local Mouse = Player:GetMouse()
+
+    InfiniteJumpEnabled = not InfiniteJumpEnabled
+
+    if InfiniteJumpEnabled then
+        jumpConnection = Mouse.KeyDown:Connect(function(Key)
+            if Key == ' ' then
+                local Character = Player.Character
+                if Character then
+                    local Humanoid = Character:FindFirstChild('Humanoid')
+                    if Humanoid then
+                        Humanoid:ChangeState('Jumping')
+                        wait(0.1)
+                    end
+                end
+            end
+        end)
+        Notif:Notify('Végtelen ugrás bekapcsolva!', 3, 'success')
+    else
+        if jumpConnection then
+            jumpConnection:Disconnect()
+            jumpConnection = nil
+        end
+        Notif:Notify('Végtelen ugrás kikapcsolva!', 3, 'information')
+    end
+end)
+
+-- Walkspeed toggle gomb és slider
+local WalkspeedEnabled = false
+local WalkspeedValue = 16
+local WalkspeedConnection = nil
+local WalkspeedButton = Tab1:NewButton('Walkspeed', function()
+    local Player = game:GetService('Players').LocalPlayer
+    WalkspeedEnabled = not WalkspeedEnabled
+
+    if WalkspeedEnabled then
+        WalkspeedConnection = game:GetService('RunService').Heartbeat
+            :Connect(function()
+                local Character = Player.Character
+                if Character then
+                    local Humanoid = Character:FindFirstChild('Humanoid')
+                    if Humanoid then
+                        Humanoid.WalkSpeed = WalkspeedValue
+                    end
+                end
+            end)
+        Notif:Notify('Walkspeed bekapcsolva: ' .. WalkspeedValue, 3, 'success')
+    else
+        if WalkspeedConnection then
+            WalkspeedConnection:Disconnect()
+            WalkspeedConnection = nil
+            local Character = Player.Character
+            if Character then
+                local Humanoid = Character:FindFirstChild('Humanoid')
+                if Humanoid then
+                    Humanoid.WalkSpeed = 16
+                end
+            end
+        end
+        Notif:Notify('Walkspeed kikapcsolva', 3, 'information')
+    end
+end)
+
+local WalkspeedSlider = Tab1:NewSlider(
+    'Walkspeed',
+    '',
+    true,
+    '/',
+    { min = 16, max = 250, default = 16 },
+    function(value)
+        WalkspeedValue = value
+        if WalkspeedEnabled then
+            local Player = game:GetService('Players').LocalPlayer
+            local Character = Player.Character
+            if Character then
+                local Humanoid = Character:FindFirstChild('Humanoid')
+                if Humanoid then
+                    Humanoid.WalkSpeed = value
+                    Notif:Notify(
+                        'Walkspeed frissítve: ' .. value,
+                        2,
+                        'success'
+                    )
+                end
+            end
+        end
+    end
+)
+
+-- Section2 és Spin funkciók
+local Section2 = Tab1:NewSection('Főbaszás2')
+local Label2 = Tab1:NewLabel('Baszás2', 'left')
+local SpinEnabled = false
+local SpinSpeed = 1
+local SpinConnection = nil
+local SpinButton = Tab1:NewButton('Spin', function()
+    local Player = game:GetService('Players').LocalPlayer
+    SpinEnabled = not SpinEnabled
+
+    if SpinEnabled then
+        SpinConnection = game:GetService('RunService').Heartbeat
+            :Connect(function()
+                local Character = Player.Character
+                if Character then
+                    local HumanoidRootPart =
+                        Character:FindFirstChild('HumanoidRootPart')
+                    if HumanoidRootPart then
+                        HumanoidRootPart.CFrame = HumanoidRootPart.CFrame
+                            * CFrame.Angles(0, math.rad(SpinSpeed), 0)
+                    end
+                end
+            end)
+        Notif:Notify('Spin bekapcsolva: ' .. SpinSpeed, 3, 'success')
+    else
+        if SpinConnection then
+            SpinConnection:Disconnect()
+            SpinConnection = nil
+        end
+        Notif:Notify('Spin kikapcsolva', 3, 'information')
+    end
+end)
+
+local SpinSlider = Tab1:NewSlider(
+    'Spin sebessége',
+    '',
+    true,
+    '/',
+    { min = 1, max = 250, default = 1 },
+    function(value)
+        SpinSpeed = value
+        if SpinEnabled then
+            local Player = game:GetService('Players').LocalPlayer
+            local Character = Player.Character
+            if Character then
+                local Humanoid = Character:FindFirstChild('Humanoid')
+                if Humanoid then
+                    Notif:Notify(
+                        'Spin sebessége frissítve: ' .. value,
+                        2,
+                        'success'
+                    )
+                end
+            end
+        end
+    end
+)
+
+
+
+-- Lock-in gomb
+local LockInEnabled = false
+local LockInConnection = nil
+local LockInButton = Tab1:NewButton(
+    'Lock in(BUGOS GECI HÁTRAFELE LOCKOL IDK MI A BAJA)',
+    function()
+        local Player = game:GetService('Players').LocalPlayer
+        LockInEnabled = not LockInEnabled
+
+        if LockInEnabled then
+            LockInConnection = game:GetService('RunService').Heartbeat
+                :Connect(function()
+                    local Character = Player.Character
+                    if Character then
+                        local HumanoidRootPart =
+                            Character:FindFirstChild('HumanoidRootPart')
+                        if HumanoidRootPart then
+                            local ClosestPlayer = nil
+                            local ClosestDistance = math.huge
+                            for _, OtherPlayer in
+                                pairs(game:GetService('Players'):GetPlayers())
+                            do
+                                if
+                                    OtherPlayer ~= Player
+                                    and OtherPlayer.Character
+                                    and OtherPlayer.Character:FindFirstChild(
+                                        
+                                        'HumanoidRootPart'
+                                    )
+                                then
+                                    local Distance = (
+                                        HumanoidRootPart.Position
+                                        - OtherPlayer.Character.HumanoidRootPart.Position
+                                    ).Magnitude
+                                    if Distance < ClosestDistance then
+                                        ClosestDistance = Distance
+                                        ClosestPlayer = OtherPlayer
+                                    end
+                                end
+                            end
+                            if
+                                ClosestPlayer
+                                and ClosestPlayer.Character
+                                and ClosestPlayer.Character:FindFirstChild(
+                                    'HumanoidRootPart'
+                                )
+                            then
+                                local TargetRoot =
+                                    ClosestPlayer.Character.HumanoidRootPart
+                                local LookVector = (
+                                    TargetRoot.Position
+                                    - HumanoidRootPart.Position
+                                ).Unit
+                                local currentY =
+                                    math.atan2(LookVector.X, LookVector.Z)
+                                HumanoidRootPart.CFrame = CFrame.new(
+                                    HumanoidRootPart.Position
+                                ) * CFrame.Angles(
+                                    0,
+                                    currentY,
+                                    0
+                                )
+                            end
+                        end
+                    end
+                end)
+            Notif:Notify('Lock in bekapcsolva', 3, 'success')
+        else
+            if LockInConnection then
+                LockInConnection:Disconnect()
+                LockInConnection = nil
+            end
+            Notif:Notify('Lock in kikapcsolva', 3, 'information')
+        end
+    end
+)
+
+-- Fly funkciók
+local FlyEnabled = false
+local FlySpeed = 50
+local FlyConnection = nil
+local FlyButton = Tab1:NewButton('Fly', function()
+    local Player = game:GetService('Players').LocalPlayer
+    FlyEnabled = not FlyEnabled
+
+    if FlyEnabled then
+        local Character = Player.Character
+        if Character and Character:FindFirstChild('HumanoidRootPart') then
+            local Humanoid = Character:FindFirstChild('Humanoid')
+            if Humanoid then
+                Humanoid.PlatformStand = true
+            end
+            local BodyPosition = Instance.new('BodyPosition')
+            BodyPosition.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+            BodyPosition.Position = Character.HumanoidRootPart.Position
+            BodyPosition.Parent = Character.HumanoidRootPart
+
+            local BodyGyro = Instance.new('BodyGyro')
+            BodyGyro.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+            BodyGyro.P = 1000
+            BodyGyro.D = 100
+            BodyGyro.Parent = Character.HumanoidRootPart
+
+            FlyConnection = game:GetService('RunService').Heartbeat
+                :Connect(function()
+                    local UserInputService = game:GetService('UserInputService')
+                    local MoveDirection = Vector3.new(0, 0, 0)
+                    local Camera = game.Workspace.CurrentCamera
+
+                    if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+                        MoveDirection = MoveDirection
+                            + Camera.CFrame.LookVector * FlySpeed
+                    end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+                        MoveDirection = MoveDirection
+                            - Camera.CFrame.LookVector * FlySpeed
+                    end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+                        MoveDirection = MoveDirection
+                            - Camera.CFrame.RightVector * FlySpeed
+                    end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+                        MoveDirection = MoveDirection
+                            + Camera.CFrame.RightVector * FlySpeed
+                    end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+                        MoveDirection = MoveDirection
+                            + Vector3.new(0, FlySpeed, 0)
+                    end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+                        MoveDirection = MoveDirection
+                            - Vector3.new(0, FlySpeed, 0)
+                    end
+
+                    BodyPosition.Position = Character.HumanoidRootPart.Position
+                        + MoveDirection * 0.1
+                    BodyGyro.CFrame = Camera.CFrame
+                end)
+            Notif:Notify('Fly bekapcsolva: ' .. FlySpeed, 3, 'success')
+        end
+    else
+        if FlyConnection then
+            FlyConnection:Disconnect()
+            FlyConnection = nil
+        end
+        local Character = Player.Character
+        if Character and Character:FindFirstChild('HumanoidRootPart') then
+            if Character.HumanoidRootPart:FindFirstChild('BodyPosition') then
+                Character.HumanoidRootPart.BodyPosition:Destroy()
+            end
+            if Character.HumanoidRootPart:FindFirstChild('BodyGyro') then
+                Character.HumanoidRootPart.BodyGyro:Destroy()
+            end
+            local Humanoid = Character:FindFirstChild('Humanoid')
+            if Humanoid then
+                Humanoid.PlatformStand = false
+            end
+        end
+        Notif:Notify('Fly kikapcsolva', 3, 'information')
+    end
+end)
+
+local FlySlider = Tab1:NewSlider(
+    'Fly sebessége',
+    '',
+    true,
+    '/',
+    { min = 1, max = 500, default = 50 },
+    function(value)
+        FlySpeed = value
+        if FlyEnabled then
+            local Player = game:GetService('Players').LocalPlayer
+            local Character = Player.Character
+            if Character and Character:FindFirstChild('HumanoidRootPart') then
+                Notif:Notify(
+                    'Fly sebessége frissítve: ' .. value,
+                    2,
+                    'success'
+                )
+            end
+        end
+    end
+)
+
+-- Teleportálás tab
+local Section3 = Tab2:NewSection('Teleportálás')
+local targetName = ''
+local TeleportTextBox = Tab2:NewTextbox(
+    'Játékos Név',
+    '',
+    '2',
+    'all',
+    'medium',
+    true,
+    false,
+    function(val)
+        targetName = val
+    end
+)
+
+local TeleportButton = Tab2:NewButton('Teleport', function()
+    local Player = game:GetService('Players').LocalPlayer
+    local TargetPlayer = game:GetService('Players'):FindFirstChild(targetName)
+
+    if
+        TargetPlayer
+        and TargetPlayer.Character
+        and TargetPlayer.Character:FindFirstChild('HumanoidRootPart')
+    then
+        local Character = Player.Character
+        if Character and Character:FindFirstChild('HumanoidRootPart') then
+            Character.HumanoidRootPart.CFrame = TargetPlayer.Character.HumanoidRootPart.CFrame
+                + Vector3.new(0, 5, 0)
+            Notif:Notify(
+                'Teleportálás ' .. targetName .. '-hez sikeres!',
+                3,
+                'success'
+            )
+        end
+    else
+        Notif:Notify('Játékos nem található: ' .. targetName, 3, 'error')
+    end
+end)
+
+-- Spectate szekció
+local Section4 = Tab2:NewSection('Spectate')
+local spectateName = ''
+local isSpectating = false
+local spectateConnection = nil
+local SpectateTextBox = Tab2:NewTextbox(
+    'Játékos Név',
+    '',
+    '2',
+    'all',
+    'medium',
+    true,
+    false,
+    function(val)
+        spectateName = val
+    end
+)
+
+local SpectateButton = Tab2:NewButton('Spectate', function()
+    local Player = game:GetService('Players').LocalPlayer
+    local TargetPlayer = game:GetService('Players'):FindFirstChild(spectateName)
+    local Camera = game.Workspace.CurrentCamera
+
+    if
+        not isSpectating
+        and TargetPlayer
+        and TargetPlayer.Character
+        and TargetPlayer.Character:FindFirstChild('Humanoid')
+    then
+        local TargetHumanoid = TargetPlayer.Character.Humanoid
+        local originalSubject = Camera.CameraSubject
+        Camera.CameraSubject = TargetHumanoid
+        Camera.CameraType = Enum.CameraType.Custom
+        isSpectating = true
+        Notif:Notify(
+            'Spectate mód bekapcsolva: ' .. spectateName,
+            3,
+            'success'
+        )
+    elseif isSpectating then
+        Camera.CameraSubject = Player.Character
+                and Player.Character:FindFirstChild('Humanoid')
+            or nil
+        Camera.CameraType = Enum.CameraType.Custom
+        isSpectating = false
+        Notif:Notify('Spectate mód kikapcsolva', 3, 'information')
+    else
+        Notif:Notify('Játékos nem található: ' .. spectateName, 3, 'error')
+    end
+end)
+
+-- Tapadás szekció
+local Section5 = Tab2:NewSection('Tapadás')
+local stickName = ''
+local isSticking = false
+local stickConnection = nil
+local StickTextBox = Tab2:NewTextbox(
+    'Játékos Név',
+    '',
+    '2',
+    'all',
+    'medium',
+    true,
+    false,
+    function(val)
+        stickName = val
+    end
+)
+
+local StickButton = Tab2:NewButton('Tapadás', function()
+    local Player = game:GetService('Players').LocalPlayer
+    local TargetPlayer = game:GetService('Players'):FindFirstChild(stickName)
+    local Character = Player.Character
+
+    if
+        not isSticking
+        and TargetPlayer
+        and TargetPlayer.Character
+        and TargetPlayer.Character:FindFirstChild('HumanoidRootPart')
+        and Character
+        and Character:FindFirstChild('HumanoidRootPart')
+    then
+        local TargetRoot = TargetPlayer.Character.HumanoidRootPart
+        isSticking = true
+        stickConnection = game:GetService('RunService').Heartbeat
+            :Connect(function()
+                if
+                    TargetPlayer.Character
+                    and TargetPlayer.Character:FindFirstChild(
+                        'HumanoidRootPart'
+                    )
+                then
+                    Character.HumanoidRootPart.CFrame = TargetRoot.CFrame
+                        * CFrame.new(0, 0, -5)
+                else
+                    Notif:Notify(
+                        'Céljátékos karakter nem található!',
+                        3,
+                        'error'
+                    )
+                    stickConnection:Disconnect()
+                    isSticking = false
+                end
+            end)
+        Notif:Notify('Tapadás bekapcsolva: ' .. stickName, 3, 'success')
+    elseif isSticking then
+        if stickConnection then
+            stickConnection:Disconnect()
+            stickConnection = nil
+        end
+        isSticking = false
+        Notif:Notify('Tapadás kikapcsolva', 3, 'information')
+    else
+        Notif:Notify('Játékos nem található: ' .. stickName, 3, 'error')
+    end
+end)
+
+-- Troll szekció
+local Section6 = Tab3:NewSection('Troll')
+local isHeadstand = false
+local headstandConnection = nil
+local HeadstandButton = Tab3:NewButton('Fejen állás', function()
+    local Player = game:GetService('Players').LocalPlayer
+    local Character = Player.Character
+
+    if
+        not isHeadstand
+        and Character
+        and Character:FindFirstChild('HumanoidRootPart')
+    then
+        isHeadstand = true
+        headstandConnection = game:GetService('RunService').Heartbeat
+            :Connect(function()
+                if
+                    Character and Character:FindFirstChild('HumanoidRootPart')
+                then
+                    local HumanoidRootPart = Character.HumanoidRootPart
+                    HumanoidRootPart.CFrame = CFrame.new(
+                        HumanoidRootPart.Position
+                    ) * CFrame.Angles(math.rad(180), 0, 0)
+                end
+            end)
+        Notif:Notify('Fejen állás bekapcsolva!', 3, 'success')
+    elseif isHeadstand then
+        if headstandConnection then
+            headstandConnection:Disconnect()
+            headstandConnection = nil
+        end
+        if Character and Character:FindFirstChild('HumanoidRootPart') then
+            local HumanoidRootPart = Character.HumanoidRootPart
+            HumanoidRootPart.CFrame = CFrame.new(HumanoidRootPart.Position)
+                * CFrame.Angles(0, 0, 0)
+        end
+        isHeadstand = false
+        Notif:Notify('Fejen állás kikapcsolva', 3, 'information')
+    end
+end)
+
+local FinishedLoading =
+    Notif:Notify('Mazsolabaszógép betöltött', 4, 'success')
+
+-- ================ SERVER SIDE SZEKCIÓ A TROLL TABBAN ================
+local SectionServerSide = Tab3:NewSection('ServerSide')
+
+-- MicUp "fake" - executorban csak notificationként, globális voice exploit NEM megoldható!
+local isMicUp = false
+local MicupButton = Tab3:NewButton('ServerSide MicUp (egyedi, fake)', function()
+    isMicUp = not isMicUp
+    if isMicUp then
+        Notif:Notify('MicUp bekapcsolva! (Fake notification)', 3, 'information')
+    else
+        Notif:Notify('MicUp kikapcsolva!', 3, 'information')
+    end
+end)
+
+-- Végtelen AFK loop
+local isAFK = false
+local afkLoop = nil
+local AfkButton = Tab3:NewButton('Végtelen AFK', function()
+    isAFK = not isAFK
+    if isAFK then
+        afkLoop = coroutine.create(function()
+            while isAFK do
+                game:GetService('ReplicatedStorage').AFKEvent:FireServer(true)
+                wait(2)
+            end
+        end)
+        coroutine.resume(afkLoop)
+        Notif:Notify(
+            'AFK loop bekapcsolva (a szerveren mindenki AFK-nak lát)',
+            3,
+            'success'
+        )
+    else
+        Notif:Notify('AFK loop kikapcsolva', 3, 'information')
+        afkLoop = nil
+    end
+end)
+
+-- Végtelen gépelés bubble loop
+local isTypingBubble = false
+local typingBubbleLoop = nil
+local TypingBubbleButton = Tab3:NewButton('Végtelen Chat Bubble', function()
+    isTypingBubble = not isTypingBubble
+    if isTypingBubble then
+        typingBubbleLoop = coroutine.create(function()
+            while isTypingBubble do
+                game:GetService('ReplicatedStorage').ToggleTypingBubble
+                    :FireServer(true)
+                wait(2)
+            end
+        end)
+        coroutine.resume(typingBubbleLoop)
+        Notif:Notify('Gépelés buborék loop bekapcsolva!', 3, 'success')
+    else
+        Notif:Notify('Gépelés buborék loop kikapcsolva', 3, 'information')
+        typingBubbleLoop = nil
+    end
+end)
+
+local SectionSpitLoop =
+    Tab3:NewSection('Spit Loop (Globálisan - mindenki látja!)')
+local isSpitting = false
+local spitLoopThread = nil
+
+local SpitLoopButton = Tab3:NewButton(
+    'Végtelen Spit Troll (köpés spam)',
+    function()
+        isSpitting = not isSpitting
+        if isSpitting then
+            -- Elindítjuk a spit spamlop-ot
+            spitLoopThread = coroutine.create(function()
+                while isSpitting do
+                    game:GetService('ReplicatedStorage').RemoteEvents.SpitEvent
+                        :FireServer()
+                    wait(0.15)
+                end
+            end)
+            coroutine.resume(spitLoopThread)
+            Notif:Notify(
+                'Spit loop bekapcsolva (globális effekt)!',
+                3,
+                'success'
+            )
+        else
+            Notif:Notify('Spit loop kikapcsolva!', 3, 'information')
+            spitLoopThread = nil
+        end
+    end
+)
+
+local SectionMazsiLokes = Tab3:NewSection("Megapush név szerinti lökés")
+
+local pushTargetName1 = ""
+local pushTargetName2 = ""
+local pushTargetName3 = ""
+
+-- 1. textbox
+Tab3:NewTextbox(
+    "Kit lökjünk meg? (1)",
+    "Pl: csubiii1",
+    "",
+    "all",
+    "medium",
+    true,
+    false,
+    function(txt)
+        pushTargetName1 = txt
+    end
+)
+
+-- 2. textbox
+Tab3:NewTextbox(
+    "Kit lökjünk meg? (2)",
+    "Pl: mazsi01",
+    "",
+    "all",
+    "medium",
+    true,
+    false,
+    function(txt)
+        pushTargetName2 = txt
+    end
+)
+
+-- 3. textbox
+Tab3:NewTextbox(
+    "Kit lökjünk meg? (3)",
+    "Pl: bence99",
+    "",
+    "all",
+    "medium",
+    true,
+    false,
+    function(txt)
+        pushTargetName3 = txt
+    end
+)
+
+-- Megapush keresés
+local function find_first_megapush_event()
+    for _, p in ipairs(game.Players:GetPlayers()) do
+        
+        -- Equipped tools
+        if game.Workspace:FindFirstChild(p.Name) and game.Workspace[p.Name]:FindFirstChild("Megapush") then
+            local tool = game.Workspace[p.Name].Megapush
+            if tool:FindFirstChild("PushEvent") then
+                return tool.PushEvent
+            end
+        end
+        
+        -- Backpack tools
+        if p:FindFirstChild("Backpack") and p.Backpack:FindFirstChild("Megapush") then
+            local tool = p.Backpack.Megapush
+            if tool:FindFirstChild("PushEvent") then
+                return tool.PushEvent
+            end
+        end
+    end
+    return nil
+end
+
+local function pushPlayer(name)
+    if name == "" then return end
+
+    local player = game.Players:FindFirstChild(name)
+    if not player or not player.Character or not player.Character:FindFirstChild("HumanoidRootPart") then
+        Notif:Notify("Nem található vagy nincs karakter: " .. name, 3, "error")
+        return
+    end
+    
+    local pushEvent = find_first_megapush_event()
+    if pushEvent then
+        pushEvent:FireServer(
+            player.Character.HumanoidRootPart,
+            workspace.CurrentCamera.CFrame
+        )
+        Notif:Notify("Ellökve: " .. name .. "!", 3, "success")
+    else
+        Notif:Notify("Nincs Megapush vagy PushEvent!", 3, "error")
+    end
+end
+
+-- Gomb
+Tab3:NewButton("Lökd meg mindet!", function()
+    pushPlayer(pushTargetName1)
+    pushPlayer(pushTargetName2)
+    pushPlayer(pushTargetName3)
+end)
+
+
+-- TÁVOLSÁG TEXTBOX ÉRTÉK (alapértelmezés 10 stud)
+local pushDistance = 10
+
+-- TEXTBOX BEVITEL
+Tab3:NewTextbox(
+    "Mekkora távolságon belül lökjön el?",
+    "Pl: 10",
+    "",
+    "all",
+    "medium",
+    true,
+    false,
+    function(txt)
+        local number = tonumber(txt)
+        if number then
+            pushDistance = number
+        else
+            Notif:Notify("Csak számot adj meg!", 3, "error")
+        end
+    end
+)
+
+-- MEGAPUSH EVENT KERESÉSE
+local function find_first_megapush_event()
+    for _, p in ipairs(game.Players:GetPlayers()) do
+        
+        -- Tool equipelve
+        if game.Workspace:FindFirstChild(p.Name) and game.Workspace[p.Name]:FindFirstChild("Megapush") then
+            local tool = game.Workspace[p.Name].Megapush
+            if tool:FindFirstChild("PushEvent") then
+                return tool.PushEvent
+            end
+        end
+        
+        -- Tool Backpackben
+        if p:FindFirstChild("Backpack") and p.Backpack:FindFirstChild("Megapush") then
+            local tool = p.Backpack.Megapush
+            if tool:FindFirstChild("PushEvent") then
+                return tool.PushEvent
+            end
+        end
+
+    end
+    return nil
+end
+
+-- GOMB: PUSH
+Tab3:NewButton("Lökd meg a közeledben lévőket", function()
+
+    local localPlayer = game.Players.LocalPlayer
+    if not localPlayer.Character or not localPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        Notif:Notify("Nincs karaktered!", 3, "error")
+        return
+    end
+
+    local myHRP = localPlayer.Character.HumanoidRootPart
+    local pushEvent = find_first_megapush_event()
+
+    if not pushEvent then
+        Notif:Notify("Nincs Megapush tool vagy PushEvent!", 3, "error")
+        return
+    end
+
+    for _, plr in ipairs(game.Players:GetPlayers()) do
+        if plr ~= localPlayer and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+            
+            local targetHRP = plr.Character.HumanoidRootPart
+            local distance = (myHRP.Position - targetHRP.Position).Magnitude
+
+            if distance <= pushDistance then
+                pushEvent:FireServer(targetHRP, workspace.CurrentCamera.CFrame)
+                Notif:Notify("Ellökve: " .. plr.Name, 2, "success")
+            end
+        end
+    end
+end)
+Tab3:NewButton("Megapush Click Tool adása (pontosan kattintás)", function()
+    local Players = game:GetService("Players")
+    local player = Players.LocalPlayer
+    local backpack = player:WaitForChild("Backpack")
+
+    if backpack:FindFirstChild("ClickPushTool") then
+        Notif:Notify("Már van nálad a tool!", 3, "error")
+        return
+    end
+
+    -- létrehozzuk a toolt
+    local tool = Instance.new("Tool")
+    tool.Name = "ClickPushTool"
+    tool.RequiresHandle = false
+    tool.Parent = backpack
+
+    -- kereső függvény a PushEvent-hez
+    local function find_first_megapush_event()
+        for _, p in ipairs(Players:GetPlayers()) do
+            if game.Workspace:FindFirstChild(p.Name) and game.Workspace[p.Name]:FindFirstChild("Megapush") then
+                local t = game.Workspace[p.Name].Megapush
+                if t:FindFirstChild("PushEvent") then
+                    return t.PushEvent
+                end
+            end
+            if p:FindFirstChild("Backpack") and p.Backpack:FindFirstChild("Megapush") then
+                local t = p.Backpack.Megapush
+                if t:FindFirstChild("PushEvent") then
+                    return t.PushEvent
+                end
+            end
+        end
+        return nil
+    end
+
+    -- aktiválás (amikor kattintasz a toolal)
+    tool.Activated:Connect(function()
+        local mouse = player:GetMouse()
+        local target = mouse.Target
+        if not target then
+            return
+        end
+
+        -- próbáljuk megtalálni a karaktert: felmegyünk az ancestor láncon, hogy
+        -- legyen esélyünk megtalálni a Model-t amelyik a karakter
+        local possible = target
+        local targetPlayer = nil
+        while possible do
+            local maybePlayer = Players:GetPlayerFromCharacter(possible)
+            if maybePlayer then
+                targetPlayer = maybePlayer
+                break
+            end
+            possible = possible.Parent
+        end
+
+        if not targetPlayer then
+            -- ha nem találtunk játékost a targetből, kilépünk
+            return
+        end
+
+        -- ellenőrizzük, van-e HumanoidRootPart
+        local char = targetPlayer.Character
+        if not char or not char:FindFirstChild("HumanoidRootPart") then
+            Notif:Notify("A cél karakter nem elérhető!", 2, "error")
+            return
+        end
+
+        local pushEvent = find_first_megapush_event()
+        if not pushEvent then
+            Notif:Notify("Nincs Megapush tool vagy PushEvent a szerveren!", 3, "error")
+            return
+        end
+
+        -- végrehajtjuk a push-t
+        pushEvent:FireServer(char.HumanoidRootPart, workspace.CurrentCamera.CFrame)
+        Notif:Notify("Ellökve: " .. targetPlayer.Name, 2, "success")
+    end)
+
+    Notif:Notify("Megkaptad a Pontos Click Push toolt!", 3, "success")
+end)
+
+
+local SectionCharacterChange =
+    Tab3:NewSection('Ban Veszély admin vagy modi által')
+local morphTargetName = ''
+
+local MorphTextbox = Tab4:NewTextbox(
+    'Karakter neve (akinek a bőrébe akarsz bújni)',
+    '',
+    '',
+    'all',
+    'medium',
+    true,
+    false,
+    function(val)
+        morphTargetName = val
+    end
+)
+
+local MorphButton = Tab4:NewButton('Válts át erre a karakterre!', function()
+    if morphTargetName == '' then
+        Notif:Notify('Előbb írd be a karakter nevét!', 3, 'error')
+        return
+    end
+    game:GetService('ReplicatedStorage').RemoteEvents.MorphEvent
+        :FireServer(morphTargetName)
+    Notif:Notify('Morph event elküldve: ' .. morphTargetName, 3, 'success')
+end)
+
+local PushAllButton = Tab3:NewButton(
+    'Mindenki ellökése (Megapush)',
+    function()
+        local pushEvent = find_first_megapush_event()
+        if not pushEvent then
+            Notif:Notify(
+                'Senkinél nincs Megapush tool, vagy nincs PushEvent!',
+                3,
+                'error'
+            )
+            return
+        end
+
+        local localPlayer = game.Players.LocalPlayer
+        for _, player in ipairs(game.Players:GetPlayers()) do
+            if
+                player ~= localPlayer
+                and player.Character
+                and player.Character:FindFirstChild('HumanoidRootPart')
+            then
+                pushEvent:FireServer(
+                    player.Character.HumanoidRootPart,
+                    workspace.CurrentCamera.CFrame
+                )
+            end
+        end
+        Notif:Notify('Mindenkit ellöktél, akit lehetett!', 3, 'success')
+    end
+)
+
+local DexButton = Tab5:NewButton('Dark Dex Execute', function()
+end)
+
+
+local FreecamEnabled = false
+local FreecamConnection = nil
+local FreecamSpeed = 25
+local lastMousePosition = nil
+local camPos, yaw, pitch
+local Controls = nil
+local Anchored = false
+
+local FreecamButton = Tab1:NewButton("Freecam", function()
+    local Player = game:GetService("Players").LocalPlayer
+    local Camera = workspace.CurrentCamera
+    local Character = Player.Character
+
+    FreecamEnabled = not FreecamEnabled
+
+    if FreecamEnabled then
+        Camera.CameraType = Enum.CameraType.Scriptable
+        Camera.FieldOfView = 75
+
+        pcall(function()
+            Controls = require(Player.PlayerScripts:FindFirstChild("PlayerModule").Controls)
+            Controls:Disable()
+        end)
+        if Character and Character:FindFirstChild("HumanoidRootPart") then
+            Character.HumanoidRootPart.Anchored = true
+            Anchored = true
+        end
+
+        camPos = Camera.CFrame.Position
+        local look = Camera.CFrame.LookVector
+        yaw = math.atan2(-look.X, -look.Z) 
+        pitch = math.asin(look.Y)
+        lastMousePosition = nil
+
+        FreecamConnection = game:GetService("RunService").RenderStepped:Connect(function(dt)
+            local UIS = game:GetService("UserInputService")
+            -- HELYES IRÁNYOK
+            local forward = Vector3.new(-math.sin(yaw) * math.cos(pitch), math.sin(pitch), -math.cos(yaw) * math.cos(pitch))
+            local right = Vector3.new(math.cos(yaw), 0, -math.sin(yaw))
+            local up = Vector3.new(0, 1, 0)
+            local moveVector = Vector3.new()
+
+            if UIS:IsKeyDown(Enum.KeyCode.W) then moveVector = moveVector + forward end
+            if UIS:IsKeyDown(Enum.KeyCode.S) then moveVector = moveVector - forward end
+            if UIS:IsKeyDown(Enum.KeyCode.A) then moveVector = moveVector - right end
+            if UIS:IsKeyDown(Enum.KeyCode.D) then moveVector = moveVector + right end
+            if UIS:IsKeyDown(Enum.KeyCode.Space) then moveVector = moveVector + up end
+            if UIS:IsKeyDown(Enum.KeyCode.LeftControl) then moveVector = moveVector - up end
+
+            camPos = camPos + moveVector * FreecamSpeed * dt
+
+            -- Egérrel forgatás
+            if UIS:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then
+                local mouseLocation = UIS:GetMouseLocation()
+                if lastMousePosition then
+                    local delta = mouseLocation - lastMousePosition
+                    yaw = yaw - delta.X * 0.002
+                    pitch = pitch - delta.Y * 0.002
+                    pitch = math.clamp(pitch, -math.pi / 2 + 0.05, math.pi / 2 - 0.05)
+                end
+                lastMousePosition = mouseLocation
+            else
+                lastMousePosition = nil
+            end
+
+            Camera.CFrame = CFrame.new(camPos)
+                            * CFrame.Angles(0, yaw, 0)
+                            * CFrame.Angles(pitch, 0, 0)
+        end)
+        Notif:Notify("Admin Freecam nézet bekapcsolva!", 3, "success")
+    else
+        if FreecamConnection then
+            FreecamConnection:Disconnect()
+            FreecamConnection = nil
+        end
+        pcall(function()
+            if Controls then Controls:Enable() end
+        end)
+        if Anchored and Character and Character:FindFirstChild("HumanoidRootPart") then
+            Character.HumanoidRootPart.Anchored = false
+            Anchored = false
+        end
+
+        Camera.FieldOfView = 70
+        if Character and Character:FindFirstChild("Humanoid") then
+            workspace.CurrentCamera.CameraSubject = Character.Humanoid
+            workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
+        end
+        Notif:Notify("Freecam kikapcsolva, vissza karakter nézetre!", 3, "information")
+    end
+end)
+
+local FreecamSlider = Tab1:NewSlider(
+    "Freecam sebessége",
+    "",
+    true,
+    "/",
+    { min = 25, max = 200, default = 25 },
+    function(value)
+        FreecamSpeed = value
+        if FreecamEnabled then
+            Notif:Notify('Freecam sebesség frissítve: ' .. value, 2, 'success')
+        end
+    end
+)
